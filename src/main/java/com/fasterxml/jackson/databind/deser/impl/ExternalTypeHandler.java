@@ -107,8 +107,10 @@ public class ExternalTypeHandler
             p.skipChildren();
             canDeserialize = (bean != null) && (_tokens[index] != null);
         } else {
+            // [databind#6482]: transient buffer (only used until bean is complete),
+            // so allow references to source buffers
             @SuppressWarnings("resource")
-            TokenBuffer tokens = new TokenBuffer(p, ctxt);
+            TokenBuffer tokens = new TokenBuffer(p, ctxt).allowSourceReferences(true);
             tokens.copyCurrentStructure(p);
             _tokens[index] = tokens;
             canDeserialize = (bean != null) && (_typeIds[index] != null);
@@ -248,7 +250,8 @@ public class ExternalTypeHandler
         if (t == JsonToken.VALUE_NULL) {
             return null;
         }
-        TokenBuffer merged = new TokenBuffer(p, ctxt);
+        // [databind#6482]: transient buffer, may refer to source buffers
+        TokenBuffer merged = new TokenBuffer(p, ctxt).allowSourceReferences(true);
         merged.writeStartArray();
         merged.writeString(typeId);
         merged.copyCurrentStructure(p2);
@@ -274,7 +277,8 @@ public class ExternalTypeHandler
             _properties[index].getProperty().set(bean, null);
             return;
         }
-        TokenBuffer merged = new TokenBuffer(p, ctxt);
+        // [databind#6482]: transient buffer, may refer to source buffers
+        TokenBuffer merged = new TokenBuffer(p, ctxt).allowSourceReferences(true);
         merged.writeStartArray();
         merged.writeString(typeId);
 

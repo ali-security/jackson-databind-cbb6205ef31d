@@ -391,7 +391,8 @@ public class BuilderBasedDeserializer
             }
             // Ok then, let's collect the whole field; name and value
             if (unknown == null) {
-                unknown = new TokenBuffer(p, ctxt);
+                // [databind#6482]: transient buffer, may refer to source buffers
+                unknown = new TokenBuffer(p, ctxt).allowSourceReferences(true);
             }
             unknown.writeFieldName(propName);
             unknown.copyCurrentStructure(p);
@@ -468,7 +469,8 @@ public class BuilderBasedDeserializer
         if (_propertyBasedCreator != null) {
             return deserializeUsingPropertyBasedWithUnwrapped(p, ctxt);
         }
-        TokenBuffer tokens = new TokenBuffer(p, ctxt);
+        // [databind#6482]: transient buffer, may refer to source buffers
+        TokenBuffer tokens = new TokenBuffer(p, ctxt).allowSourceReferences(true);
         tokens.writeStartObject();
         Object bean = _valueInstantiator.createUsingDefault(ctxt);
 
@@ -526,7 +528,8 @@ public class BuilderBasedDeserializer
         if (t == JsonToken.START_OBJECT) {
             t = p.nextToken();
         }
-        TokenBuffer tokens = new TokenBuffer(p, ctxt);
+        // [databind#6482]: transient buffer, may refer to source buffers
+        TokenBuffer tokens = new TokenBuffer(p, ctxt).allowSourceReferences(true);
         tokens.writeStartObject();
         final Class<?> activeView = _needViewProcesing ? ctxt.getActiveView() : null;
         for (; t == JsonToken.FIELD_NAME; t = p.nextToken()) {
@@ -570,7 +573,8 @@ public class BuilderBasedDeserializer
         final PropertyBasedCreator creator = _propertyBasedCreator;
         PropertyValueBuffer buffer = creator.startBuilding(p, ctxt, _objectIdReader);
 
-        TokenBuffer tokens = new TokenBuffer(p, ctxt);
+        // [databind#6482]: transient buffer, may refer to source buffers
+        TokenBuffer tokens = new TokenBuffer(p, ctxt).allowSourceReferences(true);
         tokens.writeStartObject();
 
         JsonToken t = p.getCurrentToken();
